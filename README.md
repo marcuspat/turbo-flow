@@ -75,8 +75,8 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # or from npm — same kit, no clone (pin the version; same posture as the sha-pinned tarball):
-npx turbo-flow@5.4.0 help
-npm i -g turbo-flow@5.4.0                        # installs `turbo-flow` — same subcommands as tf
+npx turbo-flow@5.4.1 help
+npm i -g turbo-flow@5.4.1                        # installs `turbo-flow` — same subcommands as tf
 
 # from any repo you want to govern:
 bash /path/to/turbo-flow/rig-lite/init-repo.sh   # writes AGENTS.md + installs tf, never clobbers
