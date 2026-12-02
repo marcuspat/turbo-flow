@@ -65,8 +65,8 @@ Cuando la instalación termina, aterrizas **dentro de un rig tmux de 5 ventanas*
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # o desde npm — el mismo kit, sin clonar (fija la versión; misma postura que el tarball con sha anclado):
-npx turbo-flow@5.4.0 help
-npm i -g turbo-flow@5.4.0                         # instala `turbo-flow` — los mismos subcomandos que tf
+npx turbo-flow@5.4.1 help
+npm i -g turbo-flow@5.4.1                         # instala `turbo-flow` — los mismos subcomandos que tf
 
 # desde cualquier repo que quieras gobernar:
 bash /ruta/a/turbo-flow/rig-lite/init-repo.sh    # escribe AGENTS.md + instala tf, nunca pisa
