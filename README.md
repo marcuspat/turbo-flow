@@ -6,8 +6,8 @@
 
 <p align="center"><sub>the whole kit in one picture: <a href="assets/turbo-flow-infographic.svg">full feature map</a> · <a href="assets/what-turbo-flow-can-do.svg">what it can do right now</a></sub></p>
 
-> **⚡ TURBO FLOW — A DEVELOPER TOOL FOR THE AGE OF AI-WRITTEN CODE.**
-> The rules layer, packaged as a kit you drop into any repo: [`rig-lite/`](rig-lite/) — a portable governance kit. It ships no harness, installs nothing, and depends only on bash. Your coding agent gets laws with teeth; you keep your editor, your harness, your repo.
+> **Code review with Turbo Flow**
+> [The kit](rig-lite/) uses Bash and Python 3 to record reviews and read earlier results. To request a model review, sign in to the command line tool for your reviewer.
 
 > Reviewing what your agents write is becoming a job in itself. rig-lite gives that job to a different model family: deterministic checks first, then a fail-closed cross-model verdict — it never merges, and it always explains itself. **Agents forget; git doesn't** — every verdict lands in a log your whole team can read, and every REVISE comes with reasons on real code: the verdict is the lesson.
 
@@ -174,7 +174,9 @@ The kit is the portable extract of **Turbo Rig** — gate + constitution + memor
 
 ## Does builder ≠ reviewer actually matter?
 
-The builder is never its own reviewer — a design choice, not something the audited week measured. What one recent week of building Turbo Rig with Turbo Rig measured is the gate's strictness: **141 PRs · 868 gate verdicts · 687 REVISE (79%) · 104 parallel lanes** — verdicts cover the gate-live window (Sept 16–21), merges the full week, and every merge was held by a human. Every number re-derived from the primary logs in the public verification dossier: https://www.turbo-rig.com/evidence (the 116-task figure previously cited here without attribution is a published external result — Xiang et al., “Cross-Model LLM Code Review,” Agentic SE @ KDD’26, arXiv:2607.21656 — not our data; cited as such now). The badge at the top is the receipt.
+Five repositories recorded 141 merged pull requests from September 14 to 21, 2026. Turbo Rig reserves the merge decision for a person. The [audit](https://www.turbo-rig.com/evidence/2026-09-14) counted merges without verifying who performed each one.
+
+From September 16 to 21, the gate recorded 844 model reviews and 24 automated checks. Of 868 verdicts, 687 requested changes (79.1%). A pull request could receive several verdicts. The log lists 104 distinct worktree names. It does not show how many ran at once.
 
 ## About Adventure Wave Labs
 

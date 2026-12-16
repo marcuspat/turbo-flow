@@ -2,8 +2,8 @@
 
 <p align="center"><sub>todo el kit en una imagen: <a href="assets/turbo-flow-infographic.svg">mapa completo de features</a> · <a href="assets/what-turbo-flow-can-do.svg">qué puede hacer ahora mismo</a></sub></p>
 
-> **⚡ TURBO FLOW — LA CAPA DE REGLAS PARA CÓDIGO ESCRITO POR IA.**
-> Un solo producto vive aquí: [`rig-lite/`](rig-lite/) — un kit de gobernanza portátil. No empaqueta ningún harness, no instala nada, solo depende de bash. Suéltalo en cualquier repo y tus agentes obtienen leyes con dientes.
+> **Turbo Flow para revisar cambios de código**
+> [El kit](rig-lite/) usa Bash y Python 3 para registrar las revisiones y consultar los resultados anteriores. Para pedirle una revisión a un modelo, configura el acceso a su herramienta de línea de comandos.
 
 ![v5](https://img.shields.io/badge/versión-5.4.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
@@ -153,7 +153,9 @@ El kit es el extracto portable de **Turbo Rig** — gate + constitución + memor
 
 ## ¿Importa realmente que constructor ≠ revisor?
 
-El constructor nunca es su propio revisor — una decisión de diseño, no algo que midiera la semana auditada. Lo que midió una semana reciente construyendo Turbo Rig con Turbo Rig es la severidad del gate: **141 PRs · 868 veredictos · 687 REVISE (79%) · 104 lanes en paralelo** — los veredictos cubren la ventana del gate (16–21 de septiembre), los merges la semana completa, y cada merge fue sostenido por un humano. Cada número re-derivado de los registros primarios en el dossier público: https://www.turbo-rig.com/evidence (la cifra de 116 tareas citada aquí antes sin atribución es un resultado externo publicado — Xiang et al., “Cross-Model LLM Code Review,” Agentic SE @ KDD’26, arXiv:2607.21656 — no son nuestros datos; se cita con atribución desde ahora).
+Del 14 al 21 de septiembre de 2026 se integraron 141 solicitudes de cambio en cinco repositorios. Turbo Rig reserva esa decisión a una persona. La [auditoría](https://www.turbo-rig.com/evidence/2026-09-14) contó las integraciones sin verificar la identidad de cada responsable.
+
+Del 16 al 21 de septiembre se registraron 844 revisiones de modelos y 24 verificaciones automáticas. De los 868 veredictos, 687 pidieron cambios (79.1%). Una solicitud podía recibir varios veredictos. Los 104 nombres de entornos de trabajo en el registro no indican cuántos estuvieron activos a la vez.
 
 ## Sobre Adventure Wave Labs
 
