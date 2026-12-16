@@ -2,8 +2,8 @@
 
 <p align="center"><sub>todo el kit en una imagen: <a href="assets/turbo-flow-infographic.svg">mapa completo de features</a> · <a href="assets/what-turbo-flow-can-do.svg">qué puede hacer ahora mismo</a></sub></p>
 
-> **⚡ TURBO FLOW — LA CAPA DE REGLAS PARA CÓDIGO ESCRITO POR IA.**
-> Un solo producto vive aquí: [`rig-lite/`](rig-lite/) — un kit de gobernanza portátil. No empaqueta ningún harness, no instala nada, solo depende de bash. Suéltalo en cualquier repo y tus agentes obtienen leyes con dientes.
+> **Turbo Flow para revisar cambios de código**
+> [El kit](rig-lite/) usa Bash y Python 3 para registrar las revisiones y consultar los resultados anteriores. Para pedirle una revisión a un modelo, configura el acceso a su herramienta de línea de comandos.
 
 ![v5](https://img.shields.io/badge/versión-5.4.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
@@ -37,7 +37,7 @@ Grabado en el mismo Codespace: `tf help` muestra cada subcomando, `tf status` da
 
 `rig-lite/gate.sh` fue revisado por una familia de modelos que no lo escribió — y recibió **REVISE diecisiete veces** antes de ganar su APPROVED (contado desde el propio log JSONL del gate). Los hallazgos son exactamente la clase que el gate existe para atrapar: un agujero de inyección de prompt que dejaba que un diff se aprobara solo, una ruta fail-open que saltaba la revisión, un bug de quoting que enterraba tests fallidos, un silent-reviewer mal diagnosticado. Cada fix se volvió un self-test. Desde v5.4 el gate también se aplica la disciplina a sí mismo: un PR pasado `GATE_ROUND_CAP` (default 3) rondas se niega a la ronda N+1 — exit `4`, el fork continuar/estacionar pasa al humano — en vez de quemar otra ronda en silencio.
 
-## rig-lite — un kit, diez minutos, cero dependencias nuevas
+## Qué incluye el kit
 
 | archivo | qué te da |
 |---|---|
@@ -58,7 +58,9 @@ Grabado en el mismo Codespace: `tf help` muestra cada subcomando, `tf status` da
 
 Cuando la instalación termina, aterrizas **dentro de un rig tmux de 5 ventanas** — y esa instalación ya no pregunta: el arranque **autoinstala el par por defecto (Claude Code + Codex + el cableado de Ruflo)** de forma visible en el primer shell; el menú interactivo queda disponible a pedido (`./setup-harness.sh`) para GLM, todo, o saltar. `claude` (el revisor Anthropic) · la **ventana constructora** — `claude-glm` si elegiste la ruta GLM (un par entre familias real con la ventana 1), si no `claude` simple y honestamente etiquetada de la misma familia (cáblala luego: `./setup-harness.sh --glm`), con los plugins de ruflo ya cargados (los comandos slash se ejecutaron al instalar — verifícalo cuando quieras con `/plugin`) · `codex` · el **dashboard de tokens** en vivo (`rig-lite/tokens.py --watch`) · un shell libre. Desconéctate cuando quieras; la sesión sobrevive (cada terminal nuevo se auto-conecta al mismo rig — es el diseño). `TF_NO_TMUX=1` lo desactiva todo: sin instalación de arranque ni auto-attach.
 
-## Instalación en diez minutos
+## Instalación
+
+El instalador usa `curl`, `tar` y `sha256sum` o `shasum`. Para revisar solicitudes de cambio en GitHub, inicia sesión en GitHub CLI con acceso al repositorio.
 
 ```bash
 # una línea (descarga ./rig-lite desde un release anclado y verificado por checksum):
@@ -142,28 +144,23 @@ tf digest                # salud de la flota: cola de merges × veredictos × li
 
 Turbo Flow v4 empaquetaba y cableaba un entorno Claude Code + Ruflo. Ruflo creció su propio onboarding (`npx ruflo@latest init wizard`, marketplace de plugins, memoria y consola integradas), lo que jubiló la razón de ser de un repo envoltorio. La cadena de instalación v4 vive en los tags `v1.0.1 → v4.0`; la línea v5 es gobernanza-primero y agnóstica de orquestación.
 
-## Únete a la beta privada
+## Prueba la beta pública de Turbo Rig
 
-El kit es el extracto portable de **Turbo Rig** — gate + constitución + memoria + automatizaciones corriendo como un sistema integrado, en tu máquina, a través de tus repos.
+[Turbo Rig](https://www.turbo-rig.com/es/) te permite trabajar en copias aisladas del código y pedir una revisión antes de integrar los cambios.
 
-- **Aplicar / página del producto** → [turbo-rig.com](https://www.turbo-rig.com) (EN/ES)
 - **Deep dive** → [turbo-rig-deep-dive.vercel.app](https://turbo-rig-deep-dive.vercel.app) · **Escena 3D** → [turbo-rig-deep-dive-3d.vercel.app](https://turbo-rig-deep-dive-3d.vercel.app)
 
-**Feedback de la beta:** abre un issue o una discusión aquí — este repo es el tracker público de la beta.
+Si encuentras un problema, abre un ticket en este repositorio e indica qué comando ejecutaste y qué ocurrió.
 
-## ¿Importa realmente que constructor ≠ revisor?
+## Qué midió la auditoría de septiembre
 
-El constructor nunca es su propio revisor — una decisión de diseño, no algo que midiera la semana auditada. Lo que midió una semana reciente construyendo Turbo Rig con Turbo Rig es la severidad del gate: **141 PRs · 868 veredictos · 687 REVISE (79%) · 104 lanes en paralelo** — los veredictos cubren la ventana del gate (16–21 de septiembre), los merges la semana completa, y cada merge fue sostenido por un humano. Cada número re-derivado de los registros primarios en el dossier público: https://www.turbo-rig.com/evidence (la cifra de 116 tareas citada aquí antes sin atribución es un resultado externo publicado — Xiang et al., “Cross-Model LLM Code Review,” Agentic SE @ KDD’26, arXiv:2607.21656 — no son nuestros datos; se cita con atribución desde ahora).
+Del 14 al 21 de septiembre de 2026 se integraron 141 solicitudes de cambio en cinco repositorios. Turbo Rig reserva esa decisión a una persona. La [auditoría](https://www.turbo-rig.com/evidence/2026-09-14) contó las integraciones sin verificar la identidad de cada responsable.
+
+Del 16 al 21 de septiembre se registraron 844 revisiones de modelos y 24 verificaciones automáticas. De los 868 veredictos, 687 pidieron cambios (79.1%). Una solicitud podía recibir varios veredictos. Los 104 nombres de entornos de trabajo en el registro no indican cuántos estuvieron activos a la vez.
 
 ## Sobre Adventure Wave Labs
 
-**Adventure Wave Labs** construye Turbo Flow y Turbo Rig — packaging, automatización de setup, y la capa de gobernanza que aguanta cuando los agentes aceleran. El núcleo de orquestación referenciado por v4 fue [Ruflo](https://github.com/ruvnet/ruflo) de rUv; Turbo Flow lo integra — y ahora lo señala — en lugar de reconstruirlo.
-
-<div align="center">
-
-**Turbo Flow v5.4 — la capa de reglas. Un kit, cualquier harness, los humanos fusionan.**
-
-</div>
+En **Adventure Wave Labs** desarrollamos Turbo Flow y Turbo Rig. La versión 4 de Turbo Flow usaba [Ruflo](https://github.com/ruvnet/ruflo) para coordinar agentes.
 
 ## Licencia
 

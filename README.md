@@ -6,12 +6,12 @@
 
 <p align="center"><sub>the whole kit in one picture: <a href="assets/turbo-flow-infographic.svg">full feature map</a> · <a href="assets/what-turbo-flow-can-do.svg">what it can do right now</a></sub></p>
 
-> **⚡ TURBO FLOW — A DEVELOPER TOOL FOR THE AGE OF AI-WRITTEN CODE.**
-> The rules layer, packaged as a kit you drop into any repo: [`rig-lite/`](rig-lite/) — a portable governance kit. It ships no harness, installs nothing, and depends only on bash. Your coding agent gets laws with teeth; you keep your editor, your harness, your repo.
+> **Code review with Turbo Flow**
+> [The kit](rig-lite/) uses Bash and Python 3 to record reviews and read earlier results. To request a model review, sign in to the command line tool for your reviewer.
 
-> Reviewing what your agents write is becoming a job in itself. rig-lite gives that job to a different model family: deterministic checks first, then a fail-closed cross-model verdict — it never merges, and it always explains itself. **Agents forget; git doesn't** — every verdict lands in a log your whole team can read, and every REVISE comes with reasons on real code: the verdict is the lesson.
+> For a local branch, Turbo Flow runs the configured checks before asking a model from another family to review the changes. For a pull request, the reviewer reads the diff. The gate records the verdict and leaves the merge decision to you.
 
-**Turbo Flow is an open-source project by [Adventure Wave Labs](https://www.adventurewavelabs.space/) (Marcus Patman).** Versions 1–4 (2025–2026) packaged an agentic development environment around Claude Code and Ruflo — at its peak, 215+ MCP tools and 60+ agents. In September 2026 the project pivoted to a thinner, governed approach, and by v5.2 (October 2026) the orchestration stack was fully removed: Turbo Flow is now the rules layer (rig-lite), and the integrated successor, **Turbo Rig**, runs in private beta. Site: [turboflow.online](https://www.turboflow.online/) · full story: [why Turbo Flow became Turbo Rig](https://www.turboflow.online/why-turbo-flow-became-turbo-rig/) · [version history](https://www.turboflow.online/versions/).
+Marcus Patman built [Turbo Flow](https://www.turboflow.online/) at [Adventure Wave Labs](https://www.adventurewavelabs.space/). Earlier releases set up Claude Code and Ruflo. As the models improved, we removed the orchestration tools and kept the review scripts. Read [why we simplified Turbo Flow](https://www.turboflow.online/why-turbo-flow-became-turbo-rig/) or browse the [version history](https://www.turboflow.online/versions/).
 
 ![category](https://img.shields.io/badge/category-developer%20tool-blue?style=flat-square) ![v5](https://img.shields.io/badge/version-5.4.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![week](https://img.shields.io/badge/audited_week-868_verdicts_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
@@ -49,7 +49,7 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 
 `rig-lite/gate.sh` was itself reviewed by a model family that didn't write it — and got **REVISE'd seventeen times** before earning APPROVED (counted from the gate's own JSONL log). The findings are exactly the class the gate exists to catch: a prompt-injection hole that let a diff approve itself, a fail-open path that skipped review entirely, a quoting bug that swallowed failing tests, a silent-reviewer misdiagnosis. Every fix became a self-test. **Builder ≠ reviewer isn't a slogan in this repo — it's the reason this script is trustworthy.** Since v5.4 the gate also enforces this discipline on itself: a PR past `GATE_ROUND_CAP` (default 3) rounds refuses round N+1 — exit `4`, the continue/park fork handed to the human — instead of quietly burning another round.
 
-## rig-lite — one kit, ten minutes, no new dependencies
+## What the kit includes
 
 | file | what it gives you |
 |---|---|
@@ -68,7 +68,9 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 | [`constitution.md`](rig-lite/constitution.md) | the laws — builder ≠ reviewer, agents never merge, worktrees for parallel writers, secrets encrypted, state on disk. |
 | [`self-test.sh`](rig-lite/self-test.sh) | the kit's own fail-closed test suite (hundreds of checks); says so when shellcheck-gated coverage is skipped. |
 
-## Ten-minute install
+## Installation
+
+The installer uses `curl`, `tar` and either `sha256sum` or `shasum`. To review pull requests on GitHub, sign in to GitHub CLI with access to the repository.
 
 ```bash
 # one-liner (stages ./rig-lite from a pinned, checksum-verified release):
@@ -163,28 +165,23 @@ When the install finishes, you land **inside a 5-window tmux rig**: `claude` (th
 
 Turbo Flow v4 packaged and wired a Claude Code + Ruflo environment. Ruflo grew its own onboarding (`npx ruflo@latest init wizard`, plugin marketplace, built-in memory and console), which retired the reason a wrapper repo existed. The v4 install chain lives on in the `v1.0.1 → v4.0` tags; the v5 line is governance-first and orchestration-agnostic.
 
-## Join the private beta
+## Try the Turbo Rig public beta
 
-The kit is the portable extract of **Turbo Rig** — gate + constitution + memory + automations running as one integrated system, on your machine, across your repos.
+[Turbo Rig](https://www.turbo-rig.com) lets you work in isolated copies of the repository and request a review before merging.
 
-- **Apply / product page** → [turbo-rig.com](https://www.turbo-rig.com) (EN/ES)
 - **Deep dive** → [turbo-rig-deep-dive.vercel.app](https://turbo-rig-deep-dive.vercel.app) · **3D scene** → [turbo-rig-deep-dive-3d.vercel.app](https://turbo-rig-deep-dive-3d.vercel.app)
 
-**Beta feedback:** open an issue or start a discussion here — this repo is the beta's public tracker.
+If you run into trouble, open an issue here with the command you ran and what happened.
 
-## Does builder ≠ reviewer actually matter?
+## What the September audit measured
 
-The builder is never its own reviewer — a design choice, not something the audited week measured. What one recent week of building Turbo Rig with Turbo Rig measured is the gate's strictness: **141 PRs · 868 gate verdicts · 687 REVISE (79%) · 104 parallel lanes** — verdicts cover the gate-live window (Sept 16–21), merges the full week, and every merge was held by a human. Every number re-derived from the primary logs in the public verification dossier: https://www.turbo-rig.com/evidence (the 116-task figure previously cited here without attribution is a published external result — Xiang et al., “Cross-Model LLM Code Review,” Agentic SE @ KDD’26, arXiv:2607.21656 — not our data; cited as such now). The badge at the top is the receipt.
+Five repositories recorded 141 merged pull requests from September 14 to 21, 2026. Turbo Rig reserves the merge decision for a person. The [audit](https://www.turbo-rig.com/evidence/2026-09-14) counted merges without verifying who performed each one.
+
+From September 16 to 21, the gate recorded 844 model reviews and 24 automated checks. Of 868 verdicts, 687 requested changes (79.1%). A pull request could receive several verdicts. The log lists 104 distinct worktree names. It does not show how many ran at once.
 
 ## About Adventure Wave Labs
 
-**Adventure Wave Labs** builds Turbo Flow and Turbo Rig — packaging, setup automation, and the governance layer that holds when the agents get fast. The orchestration core referenced by v4 was [Ruflo](https://github.com/ruvnet/ruflo) by rUv; Turbo Flow integrates, and now points at it, rather than rebuilding it.
-
-<div align="center">
-
-**Turbo Flow v5.4 — the rules layer. One kit, any harness, humans merge.**
-
-</div>
+At **Adventure Wave Labs** we build Turbo Flow and Turbo Rig. Version 4 of Turbo Flow used [Ruflo](https://github.com/ruvnet/ruflo) to coordinate agents.
 
 ## Ecosystem
 
