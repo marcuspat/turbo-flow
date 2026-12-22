@@ -47,5 +47,5 @@ jobs:
         run: |
           npm publish "$RUNNER_TEMP/turbo-flow.tgz" --registry=https://registry.npmjs.org/ --access public --provenance --ignore-scripts
       - name: Verify public latest and download integrity
-        if: steps.pack.outputs.publish == 'true'
+        if: steps.pack.outputs.verify == 'true'
         run: node .github/scripts/npm-release.mjs verify

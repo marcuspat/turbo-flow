@@ -49,7 +49,8 @@ export async function verifyRelease(version, digest, request = get) {
       latest.dist?.integrity !== digest || latest.dist?.tarball !== url) {
     throw new Error('npm latest does not yet match the checked tarball')
   }
-  if (integrity(await (await request(url)).arrayBuffer()) !== digest) {
+  const bytes = Buffer.from(await (await request(url)).arrayBuffer())
+  if (integrity(bytes) !== digest) {
     throw new Error('Public npm tarball integrity mismatch')
   }
 }
@@ -71,7 +72,8 @@ async function main() {
     const metadata = await (await get(registry)).json()
     const publish = shouldPublish(metadata, version, digest)
     console.log('turbo-flow@' + version, digest, publish ? 'ready to publish' : 'already published, unchanged')
-    appendFileSync(process.env.GITHUB_OUTPUT, 'publish=' + publish + '\n')
+    const verify = publish || metadata['dist-tags'].latest === version
+    appendFileSync(process.env.GITHUB_OUTPUT, `publish=${publish}\nverify=${verify}\n`)
     return
   }
   if (process.argv[2] !== 'verify') throw new Error('Expected prepare or verify')
