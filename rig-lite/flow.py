@@ -89,6 +89,10 @@ def key(row):
         return repo.lower(), target[1]
 
 
+def counted(n, noun):
+    return f"{n} {noun}" + ("" if n == 1 else "s")
+
+
 def wrapped(args):
     if not 1 <= args.year <= 9999:
         raise ValueError("choose a calendar year from 1 to 9999")
@@ -111,12 +115,12 @@ def wrapped(args):
     if dates:
         if not args.share:
             print(f"Observed {min(dates)} through {max(dates)}")
-        print(f"{len(dates)} logged runs · {len(prs)} identifiable PRs · "
+        print(f"{counted(len(dates), 'logged run')} · {counted(len(prs), 'identifiable PR')} · "
               f"{sum(n > 1 for n in prs.values())} reviewed more than once")
         print(f"{outcomes['APPROVED']} approved · {outcomes['REVISE']} revise · "
-              f"{outcomes['ERROR']} reviewer errors · {outcomes['UNKNOWN']} unknown")
+              f"{counted(outcomes['ERROR'], 'reviewer error')} · {outcomes['UNKNOWN']} unknown")
         busiest = months.most_common(1)[0][0]
-        print(f"Busiest month  {args.year}-{busiest:02d} ({months[busiest]} runs)")
+        print(f"Busiest month  {args.year}-{busiest:02d} ({counted(months[busiest], 'run')})")
     else:
         print("No local reviews recorded for this year.")
     if not args.share:
@@ -134,7 +138,7 @@ def index(path):
 
 def review(history, repo, number, head):
     rows = history.get((repo.lower(), str(number)), [])
-    if not SHA.fullmatch(str(head)):
+    if not isinstance(head, str) or not SHA.fullmatch(head):
         return "UNKNOWN (head unavailable)"
     if not rows:
         return "UNGATED (no attributable local review)"
@@ -152,6 +156,8 @@ def queue(args):
     history = index(args.log)
     count = 0
     for pr in records(args.file):
+        if not SLUG.fullmatch(str(pr.get("repo"))) or type(pr.get("number")) is not int:
+            raise ValueError("Invalid queue row")
         repo, number = pr["repo"], pr["number"]
         state = review(history, repo, number, pr.get("headRefOid"))
         title = clean(pr.get("title", ""))[:48]
@@ -186,7 +192,7 @@ def status(args):
     pr = pull(repo, args.pr)
     head = pr.get("headRefOid")
     history = index(LOG)
-    if not repo or not SHA.fullmatch(str(head)):
+    if not repo or not isinstance(head, str) or not SHA.fullmatch(head):
         raise ValueError("UNKNOWN (PR head unavailable). Check gh login and repository.")
     print(f"{repo} #{args.pr} @ {head[:10]} · Local review · {review(history, repo, args.pr, head)}")
     for row in history.get((repo.lower(), args.pr), []):
@@ -246,6 +252,8 @@ def doctor(args):
     if missing:
         raise ValueError("Missing required components · " + ", ".join(missing))
     print("Kit files found. GitHub commands require gh auth login.")
+    if sys.version_info < (3, 8):
+        raise ValueError("Install Python 3.8 or newer.")
     print("Independent review requires a signed-in CLI from another family.")
     print("Available reviewers for Codex builds ·", "Claude" if shutil.which("claude") else "install Claude Code")
     print("Available reviewers for Claude builds ·", "Codex" if shutil.which("codex") else "install Codex CLI")

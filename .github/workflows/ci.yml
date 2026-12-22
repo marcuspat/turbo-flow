@@ -70,3 +70,18 @@ jobs:
       # so the root-owned checkout can stay read-only for this user.
       - name: Self-test under umask 0002
         run: runuser -u runner -- bash -c 'cd "$GITHUB_WORKSPACE" && git config --global user.email "ci@turbo-flow.invalid" && git config --global user.name "turbo-flow CI" && umask 0002 && bash rig-lite/self-test.sh'
+
+  packaged-cli:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test npm package, external wrapper and offline workflows
+        run: /bin/bash tests/package.sh
