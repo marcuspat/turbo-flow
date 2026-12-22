@@ -2225,10 +2225,12 @@ if [ -f "$KIT/../package.json" ] && command -v python3 >/dev/null 2>&1; then
   if [ ! -f "$NPMW" ] && [ ! -f "$KIT/../CITATION.cff" ]; then
     # npm package context: the workflow ships with the repo, not the package
     echo "⚠ npm: publish workflow check SKIPPED (no .github beside the kit — npm package context)"
-  elif [ -f "$NPMW" ] && grep -qF "'v*'" "$NPMW" && grep -q 'NPM_TOKEN' "$NPMW" \
-     && grep -q 'npm publish' "$NPMW" && ! grep -q 'branches:' "$NPMW" \
-     && grep -q 'npm view' "$NPMW" && grep -qF '= "$v" ]' "$NPMW"; then
-    echo "✓ npm: publish workflow is tag-gated, token-wired, never branch-fired; skip-if-published compares npm view OUTPUT to the version (exit-code form silently skips publishes on npm versions that exit 0 on a missing version)"
+  elif [ -f "$NPMW" ] && grep -qF "'v*'" "$NPMW" && grep -q 'id-token: write' "$NPMW" \
+     && grep -q 'environment: npm-production' "$NPMW" && grep -q 'npm publish .*--provenance' "$NPMW" \
+     && grep -q 'npm-release.mjs prepare' "$NPMW" && grep -q 'npm-release.mjs verify' "$NPMW" \
+     && grep -q "steps.pack.outputs.publish == 'true'" "$NPMW" \
+     && ! grep -Eq 'branches:|pull_request|workflow_dispatch|NPM_TOKEN|NODE_AUTH_TOKEN|secrets\.' "$NPMW"; then
+    echo "✓ npm: tag-only trusted publishing, provenance, duplicate guard and public verification"
   else echo "✗ npm: publish workflow shape wrong at $NPMW"; FAIL=1; fi
 else
   echo "⚠ npm packaging checks SKIPPED (no package.json beside the kit, or no python3 — kit outside its home repo)"

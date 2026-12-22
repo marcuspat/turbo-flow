@@ -5,7 +5,7 @@
 > **Turbo Flow para revisar cambios de código**
 > [El kit](rig-lite/) usa Bash y Python 3 para registrar las revisiones y consultar los resultados anteriores. Para pedirle una revisión a un modelo, configura el acceso a su herramienta de línea de comandos.
 
-![v5](https://img.shields.io/badge/versión-5.5.0-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
+![v5](https://img.shields.io/badge/versión-5.5.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
 [Configura la compuerta de revisión entre modelos de código abierto](https://www.turboflow.online/es/rig-lite/) para agentes de IA o consulta la [configuración para Claude Code](https://www.turboflow.online/es/rig-lite/#claude-code).
 
@@ -79,7 +79,7 @@ Cuando la instalación termina, aterrizas **dentro de un rig tmux de 5 ventanas*
 
 ## Instalación
 
-Prueba esta copia con `bash rig-lite/tf demo`. Los ejemplos de npm requieren que se publique la versión 5.5.0. El instalador con curl usa la última versión con suma de verificación confirmada y puede ir detrás de npm.
+Prueba esta copia con `bash rig-lite/tf demo`. La versión de mantenimiento 5.5.1 usa la publicación de confianza de npm desde GitHub Actions. El instalador con curl usa la última versión con suma de verificación confirmada y puede ir detrás de npm.
 
 El instalador usa `curl`, `tar` y `sha256sum` o `shasum`. Para revisar solicitudes de cambio en GitHub, inicia sesión en GitHub CLI con acceso al repositorio.
 
@@ -88,8 +88,8 @@ El instalador usa `curl`, `tar` y `sha256sum` o `shasum`. Para revisar solicitud
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # o desde npm — el mismo kit, sin clonar (fija la versión; misma postura que el tarball con sha anclado):
-npx turbo-flow@5.5.0 help
-npm i -g turbo-flow@5.5.0                         # instala `turbo-flow` — los mismos subcomandos que tf
+npx turbo-flow@5.5.1 help
+npm i -g turbo-flow@5.5.1                         # instala `turbo-flow` — los mismos subcomandos que tf
 
 # desde cualquier repo que quieras gobernar:
 bash /ruta/a/turbo-flow/rig-lite/init-repo.sh    # escribe AGENTS.md + instala tf, nunca pisa

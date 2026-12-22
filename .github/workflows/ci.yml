@@ -85,3 +85,5 @@ jobs:
           node-version: 22
       - name: Test npm package, external wrapper and offline workflows
         run: /bin/bash tests/package.sh
+      - name: Exercise release checks without publishing
+        run: node --test tests/npm-release.test.mjs
