@@ -52,6 +52,8 @@ esac
     def test_history(self):
         self.record(gh_repo="two/repo")
         self.assertIn("UNGATED", self.tf("status", "--pr", "7"))
+        self.record(pr_head=10 ** 39)
+        self.assertIn("UNKNOWN", self.tf("status", "--pr", "7"))
         self.record(pr_head=None)
         self.assertIn("UNKNOWN", self.tf("status", "--pr", "7"))
         self.record(pr_head="b" * 40)
@@ -64,7 +66,7 @@ esac
         self.assertIn("UNKNOWN", self.tf("status", "--pr", "7", fails=True))
 
     def test_recap(self):
-        self.log.write_text("not-json\n[]\n")
+        self.log.write_bytes(b"not-json\n[]\n\xff\n")
         self.record()
         self.record(result="GATE: REVISE (no reviewer output)")
         self.record(ts="2027-01-01T00:00:00Z")

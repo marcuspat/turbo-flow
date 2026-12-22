@@ -127,7 +127,7 @@ for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
         rows.append((repo, num, parts[1], mt))
 if not rows:
     print("- (no merged PRs in the last 7 days)"); sys.exit(0)
-gate = defaultdict(lambda: {"runs": 0, "revise": 0, "last": ""})
+gate = defaultdict(lambda: {"runs": 0, "revise": 0})
 log = sys.argv[2] if len(sys.argv) > 2 else ""
 if log and os.path.isfile(log):
     for line in open(log, encoding="utf-8", errors="replace"):
@@ -252,6 +252,11 @@ FX
     echo "selftest FAILED — no gate log should render all PRs UNGATED"; exit 1
   fi
   echo "no-log join OK — absent gate log degrades to UNGATED, never crashes"
+  printf '%s\n' 'not-json' >> "$MQF"
+  partial=$(mq_render "$MQF" "$GLF")
+  if [[ "$partial" != *"Queue incomplete"* || "$partial" != *"some-org/alpha #11"* ]]; then
+    echo "selftest FAILED — partial queue must retain valid PRs and flag omissions"; exit 1
+  fi
   # merged-PR join: use the full repository slug.
   # LC_ALL=C on purpose: cron runs there, PR titles are arbitrary user text —
   # the renderer must survive non-ASCII and slash-less junk rows regardless

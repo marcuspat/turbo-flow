@@ -22,7 +22,7 @@ def query(*args):
         return subprocess.check_output(
             args, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, timeout=15,
             env=dict(os.environ, GH_PROMPT_DISABLED="1", GH_PAGER="cat", GIT_OPTIONAL_LOCKS="0")
-        ).decode().strip()
+        ).decode().rstrip("\n")
     except (OSError, subprocess.SubprocessError, UnicodeError):
         return None
 
@@ -49,7 +49,7 @@ def records(path):
     if not path:
         return
     try:
-        stream = open(path, encoding="utf-8")
+        stream = open(path, "rb")
     except FileNotFoundError:
         return
     with stream:
@@ -57,7 +57,7 @@ def records(path):
             if not line.strip():
                 continue
             try:
-                row = json.loads(line)
+                row = json.loads(line.decode("utf-8"))
             except ValueError:
                 row = None
             yield row if isinstance(row, dict) else {}
@@ -145,7 +145,7 @@ def review(history, repo, number, head):
     # Append order breaks ties when two gate runs finish within one second.
     last = rows[-1]
     pin = last.get("pr_head")
-    if not stamp(last) or not SHA.fullmatch(str(pin)):
+    if not stamp(last) or not isinstance(pin, str) or not SHA.fullmatch(pin):
         return "UNKNOWN (unverified record)"
     if pin != head:
         return f"STALE (last review {pin[:10]})"
@@ -154,16 +154,19 @@ def review(history, repo, number, head):
 
 def queue(args):
     history = index(args.log)
-    count = 0
+    count = skipped = 0
     for pr in records(args.file):
         if not SLUG.fullmatch(str(pr.get("repo"))) or type(pr.get("number")) is not int:
-            raise ValueError("Invalid queue row")
+            skipped += 1
+            continue
         repo, number = pr["repo"], pr["number"]
         state = review(history, repo, number, pr.get("headRefOid"))
         title = clean(pr.get("title", ""))[:48]
         print(f"- {repo} #{number} · {title} · Local review · {state}")
         count += 1
-    if not count:
+    if skipped:
+        print(f"- Queue incomplete · {skipped} invalid rows")
+    elif not count:
         print("- (queue empty)")
 
 
@@ -205,7 +208,7 @@ def status(args):
 
 def root():
     top = git("rev-parse", "--show-toplevel")
-    if not top:
+    if not top or "\n" in top:
         raise ValueError("Open a Git working tree first.")
     return Path(top)
 
