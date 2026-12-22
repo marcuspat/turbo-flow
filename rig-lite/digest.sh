@@ -74,70 +74,8 @@ PY
 
 # Merge-queue renderer: open-PR JSON (concatenated gh objects, caller adds .repo) +
 # gate-log path in, one status line per PR out. Fixture-tested via --selftest.
-mq_render() { # $1 = open-PR JSON file, $2 = gate-log path ("" = no log, all UNGATED)
-  python3 - "$1" "$2" <<'PY'
-import json, sys, os
-from collections import defaultdict
-
-def norm(repo):  # gate-log keys are clone-dir basenames; PR repos are slugs
-    r = (repo or "").strip().rstrip("/")
-    return r.split("/")[-1] if r else r
-
-prs = []
-dec = json.JSONDecoder()
-buf = open(sys.argv[1], encoding="utf-8", errors="replace").read()
-i, n = 0, len(buf)
-while i < n:
-    while i < n and buf[i] in " \t\r\n":
-        i += 1
-    if i >= n:
-        break
-    try:
-        r, i = dec.raw_decode(buf, i)
-    except json.JSONDecodeError:
-        nl = buf.find("\n", i)
-        i = len(buf) if nl == -1 else nl + 1  # always advance past junk
-        continue
-    if isinstance(r, dict):
-        prs.append(r)
-
-gate = defaultdict(lambda: {"runs": 0, "revise": 0, "last": "", "last_res": ""})
-log = sys.argv[2] if len(sys.argv) > 2 else ""
-if log and os.path.isfile(log):
-    for line in open(log, encoding="utf-8", errors="replace"):
-        try:
-            e = json.loads(line)
-        except Exception:
-            continue
-        t = e.get("target", "")
-        if not t.startswith("pr#"):
-            continue
-        g = gate[(norm(e.get("repo")), t[3:])]
-        g["runs"] += 1
-        res = e.get("result") or ""
-        if "REVISE" in res:
-            g["revise"] += 1
-        if (e.get("ts") or "") > g["last"]:
-            g["last"] = e["ts"]
-            g["last_res"] = "APPROVED" if "APPROVED" in res else ("REVISE" if "REVISE" in res else (res or "?")[:20])
-
-if not prs:
-    print("- (queue empty)")
-else:
-    for p in prs:
-        repo = norm(p.get("repo") or "")
-        num = str(p.get("number") or "")
-        title = (p.get("title") or "").strip()
-        t = f" · {title[:48]}" if title else ""
-        rounds = lambda g: f"{g['runs']} round{'s' if g['runs'] != 1 else ''}"
-        g = gate.get((repo, num))
-        if not g:
-            print(f"- {repo} #{num}{t} · UNGATED ← gate.sh --pr {num}")
-        elif g["last_res"] == "APPROVED":
-            print(f"- {repo} #{num}{t} · GATED: APPROVED {g['last'][:10]} ({rounds(g)})")
-        else:
-            print(f"- {repo} #{num}{t} · REVISE outstanding ({g['last'][:10]}, {rounds(g)}, {g['revise']} REVISE)")
-PY
+mq_render() {
+  python3 -I "$KIT/flow.py" queue "$1" "$2"
 }
 
 # Tag `gh pr list --jq '.[]'` output (one JSON object per line) with its repo slug.
@@ -165,16 +103,11 @@ sys.exit(1 if saw and kept != saw else 0)' "$1"
 }
 
 # Merged-PR renderer: TSV rows "<owner/repo>/<num>|<title>|<mergedAtIso>" + gate-log
-# path in, annotated PR lines out. repo normalization is in lockstep with norm()
-# in mq_render — BOTH copies are fixture-tested via --selftest; change them together.
+# path in, attributed by full GitHub slug and PR number.
 merged_render() { # $1 = merged-PR TSV file, $2 = gate-log path
   python3 - "$1" "$2" <<'PY'
 import json, sys, os, datetime
 from collections import defaultdict
-
-def norm(x):  # identical to mq_render.norm()
-    r = (x or "").strip().rstrip("/")
-    return r.split("/")[-1] if r else r
 
 now = datetime.datetime.now(datetime.timezone.utc)
 rows = []
@@ -194,20 +127,21 @@ for l in open(sys.argv[1], encoding="utf-8", errors="replace"):
         rows.append((repo, num, parts[1], mt))
 if not rows:
     print("- (no merged PRs in the last 7 days)"); sys.exit(0)
-gate = defaultdict(lambda: {"runs": 0, "revise": 0, "last": ""})
+gate = defaultdict(lambda: {"runs": 0, "revise": 0})
 log = sys.argv[2] if len(sys.argv) > 2 else ""
 if log and os.path.isfile(log):
     for line in open(log, encoding="utf-8", errors="replace"):
         try: e = json.loads(line)
         except Exception: continue
-        t = e.get("target", "")
+        if not isinstance(e, dict): continue
+        t = str(e.get("target", ""))
         if t.startswith("pr#"):
-            g = gate[(norm(e.get("repo")), t[3:])]
+            g = gate[(str(e.get("gh_repo")).lower(), t[3:])]
             g["runs"] += 1
-            if "REVISE" in (e.get("result") or ""): g["revise"] += 1
-            if (e.get("ts") or "") > g["last"]: g["last"] = e["ts"]
+            if "REVISE" in str(e.get("result")): g["revise"] += 1
+
 for repo, num, title, mt in rows:
-    g = gate.get((norm(repo), num))
+    g = gate.get((repo.lower(), num))
     m = mt.strftime("%b %d")
     t = f" — {title[:48]}" if title else ""
     if g:
@@ -291,22 +225,22 @@ FX
     if [[ "$s" =~ $SLUG_RE ]]; then echo "selftest FAILED — slug '$s' should NOT match"; exit 1; fi
   done
   echo "slug filter OK"
-  # merge-queue join: basename normalization (incl. path form), verdict states, last-by-ts
+  # merge-queue join: full repository + current head, verdict states, last appended
   MQF=$(mktemp); GLF=$(mktemp)
   cat > "$MQF" <<'FX'
-{"repo":"some-org/alpha","number":11,"title":"support tickets"}
-{"repo":"some-org/beta","number":5,"title":"automation tier"}
-{"repo":"some-org/other","number":9,"title":"ungated one"}
+{"headRefOid":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","repo":"some-org/alpha","number":11,"title":"support tickets"}
+{"headRefOid":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","repo":"some-org/beta","number":5,"title":"automation tier"}
+{"headRefOid":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","repo":"some-org/other","number":9,"title":"ungated one"}
 FX
   cat > "$GLF" <<'FX'
-{"ts":"2026-09-14T10:00:00","repo":"/Users/x/alpha/","target":"pr#11","result":"GATE: REVISE"}
-{"ts":"2026-09-16T23:00:00","repo":"alpha","target":"pr#11","result":"GATE: APPROVED"}
-{"ts":"2026-09-16T22:00:00","repo":"beta","target":"pr#5","result":"GATE: REVISE"}
+{"ts":"2026-09-14T10:00:00Z","gh_repo":"some-org/alpha","repo":"/Users/x/alpha/","target":"pr#11","result":"GATE: REVISE"}
+{"ts":"2026-09-16T23:00:00Z","gh_repo":"some-org/alpha","pr_head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","repo":"alpha","target":"pr#11","result":"GATE: APPROVED"}
+{"ts":"2026-09-16T22:00:00Z","gh_repo":"some-org/beta","pr_head":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","repo":"beta","target":"pr#5","result":"GATE: REVISE"}
 FX
-  want=$'- alpha #11 · support tickets · GATED: APPROVED 2026-09-16 (2 rounds)\n- beta #5 · automation tier · REVISE outstanding (2026-09-16, 1 round, 1 REVISE)\n- other #9 · ungated one · UNGATED ← gate.sh --pr 9'
+  want=$'- some-org/alpha #11 · support tickets · Local review · APPROVED\n- some-org/beta #5 · automation tier · Local review · REVISE\n- some-org/other #9 · ungated one · Local review · UNGATED (no attributable local review)'
   got=$(mq_render "$MQF" "$GLF")
   if [[ "$got" == "$want" ]]; then
-    echo "merge-queue join OK — basename join (incl. path form), verdict states, last-by-ts"
+    echo "merge-queue join OK — full slug and head, verdict states, last appended"
   else
     echo "selftest FAILED — want:"; echo "$want"; echo "got:"; echo "$got"
     exit 1
@@ -314,11 +248,16 @@ FX
   if [[ "$(mq_render /dev/null "$GLF")" != "- (queue empty)" ]]; then
     echo "selftest FAILED — empty PR set should print '(queue empty)'"; exit 1
   fi
-  if ! mq_render "$MQF" "" | grep -q "UNGATED ← gate.sh --pr 11"; then
+  if ! mq_render "$MQF" "" | grep -q "support tickets · Local review · UNGATED"; then
     echo "selftest FAILED — no gate log should render all PRs UNGATED"; exit 1
   fi
   echo "no-log join OK — absent gate log degrades to UNGATED, never crashes"
-  # merged-PR join: the second repo-normalization copy must join the same way.
+  printf '%s\n' 'not-json' >> "$MQF"
+  partial=$(mq_render "$MQF" "$GLF")
+  if [[ "$partial" != *"Queue incomplete"* || "$partial" != *"some-org/alpha #11"* ]]; then
+    echo "selftest FAILED — partial queue must retain valid PRs and flag omissions"; exit 1
+  fi
+  # merged-PR join: use the full repository slug.
   # LC_ALL=C on purpose: cron runs there, PR titles are arbitrary user text —
   # the renderer must survive non-ASCII and slash-less junk rows regardless
   MPF=$(mktemp)
@@ -412,9 +351,9 @@ if log and os.path.isfile(log):
 if not runs:
     print(f"- no gate runs in the last 7 days (log: {log})")
 else:
-    ok = sum(1 for r in runs if "APPROVED" in (r.get("result") or ""))
-    reviewers = ", ".join(sorted({r.get("reviewer", "?") for r in runs}))
-    print(f"- **{len(runs)} gate runs** ({reviewers}) — {ok} APPROVED / {len(runs)-ok} REVISE")
+    ok = sum(r.get("result") == "GATE: APPROVED" for r in runs)
+    reviewers = ", ".join(sorted({str(r.get("reviewer", "?")) for r in runs}))
+    print(f"- **{len(runs)} gate runs** ({reviewers}) — {ok} APPROVED / {len(runs)-ok} other")
 PY
   echo
   if [[ -f "$KIT/repos.txt" ]]; then
@@ -453,7 +392,7 @@ PY
       MQSCANNED=$((MQSCANNED + 1))
       # failure detection: gh's non-zero exit must fire the ! branch — this relies
       # on `set -o pipefail` (top of file), proven by --selftest's fake-gh fixture
-      if ! gh pr list -R "$r" --state open --limit 30 --json number,title --jq '.[]' 2>/dev/null \
+      if ! gh pr list -R "$r" --state open --limit 30 --json number,title,headRefOid --jq '.[]' 2>/dev/null \
         | mq_tag "$r" >> "$MQTMP"; then
         MQFAILED+=" $r"  # a failed query must shorten the queue LOUDLY, not silently
       fi
@@ -461,7 +400,7 @@ PY
     if [[ $MQSCANNED -eq 0 ]]; then
       echo "- (no GitHub slug repos in repos.txt — merge queue covers slug repos only)"
     else
-      mq_render "$MQTMP" "$GATE_LOG"
+      mq_render "$MQTMP" "$GATE_LOG" || echo "- Queue unavailable (could not read local evidence)"
       if [[ -n "$MQFAILED" ]]; then
         echo "- (query failed for:$MQFAILED — their PRs are missing from this queue)"
       fi

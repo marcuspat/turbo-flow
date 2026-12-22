@@ -1070,7 +1070,7 @@ fi
 GLP="$BINS/gate-log-pr.jsonl"; : > "$GLP"
 mk_gh "7" 0
 env PATH="$TPATH" GHLOG="$GHLOG" GATE_LOG="$GLP" "$GATE" --pr 7 >/dev/null 2>&1
-grep -q '"target": "pr#7"' "$GLP" && echo "✓ gate-log: PR run keyed as pr#7 (digest-joinable)" || { echo "✗ gate-log: PR target wrong"; FAIL=1; }
+grep -Eq '"pr_head": "[0-9a-f]{40}"' "$GLP" && grep -Eq '"duration_ms": [0-9]+' "$GLP" && grep -q '"target": "pr#7"' "$GLP" && echo "✓ gate-log: PR run keyed as pr#7 (digest-joinable)" || { echo "✗ gate-log: PR target wrong"; FAIL=1; }
 
 # ── secret.sh: hermetic file-backend round-trip + guards ───────────────────
 SEC_HOME="$BINS/secret-home"; mkdir -p "$SEC_HOME"
@@ -2234,6 +2234,7 @@ else
   echo "⚠ npm packaging checks SKIPPED (no package.json beside the kit, or no python3 — kit outside its home repo)"
 fi
 
+python3 -I "$KIT/test_flow.py" || FAIL=1
 SKIPPED_SC=0
 command -v shellcheck >/dev/null 2>&1 || SKIPPED_SC=1
 echo

@@ -5,9 +5,28 @@
 > **Turbo Flow para revisar cambios de código**
 > [El kit](rig-lite/) usa Bash y Python 3 para registrar las revisiones y consultar los resultados anteriores. Para pedirle una revisión a un modelo, configura el acceso a su herramienta de línea de comandos.
 
-![v5](https://img.shields.io/badge/versión-5.4.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
+![v5](https://img.shields.io/badge/versión-5.5.0-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![semana](https://img.shields.io/badge/semana_auditada-868_veredictos_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
 [Configura la compuerta de revisión entre modelos de código abierto](https://www.turboflow.online/es/rig-lite/) para agentes de IA o consulta la [configuración para Claude Code](https://www.turboflow.online/es/rig-lite/#claude-code).
+
+## Edición de fiestas · 5.5.0
+
+Deja una nota antes de salir de vacaciones. Al volver, revisa si la última aprobación todavía corresponde al commit que está en GitHub.
+
+```bash
+tf doctor                         # revisa herramientas, identidad de Git y configuración
+tf demo                           # prueba una falla y su corrección sin conexión
+tf spec 42                        # crea specs/issue-42.md a partir del issue 42 de GitHub
+tf handoff --next "Probar la compra con el carrito vacío"
+tf status --pr 52                 # compara las revisiones locales con el commit del PR
+tf wrapped --year 2026 --share    # muestra cifras agrupadas en tu equipo
+```
+
+Necesitas Bash, Git y Python 3.8 o posterior. La demo ejecuta el gate real con un revisor simulado en un repositorio temporal. Usa `--auto` para omitir la pausa. Doctor detecta las herramientas sin comprobar tus sesiones. Inicia sesión en GitHub CLI para crear borradores, consultar el historial de un PR o incluir su enlace en la nota. Los borradores respetan los archivos existentes. Revisa el texto del issue y completa Verification antes de programar.
+
+Handoff imprime una nota en Markdown. Compara tu rama con la última referencia remota conocida sin descargar cambios. Revisa la nota antes de compartirla. El resumen y el estado del PR usan el repositorio, el número de PR y el commit para identificar las revisiones locales. Los registros anteriores sin commit no confirman una aprobación. Los controles de GitHub y la decisión de fusionar siguen por separado.
+
+`tf wrapped` usa el año actual en UTC y el historial local del gate. Cuenta como repetidos los PR identificables con varios intentos registrados durante el año. Las fechas reflejan la actividad observada. `--share` omite las fechas exactas y muestra cifras agrupadas sin enviar nada.
 
 ## Trae tu propio harness
 
@@ -41,7 +60,7 @@ Grabado en el mismo Codespace: `tf help` muestra cada subcomando, `tf status` da
 
 | archivo | qué te da |
 |---|---|
-| [`tf`](rig-lite/tf) | **un comando para todo** — `tf gate`, `tf test`, `tf status`, `tf wt`, `tf secrets`, `tf tokens`, `tf digest`, `tf init`, `tf protect`, `tf completion`. Lo instala `init-repo.sh` y el arranque de Codespace. |
+| [`tf`](rig-lite/tf) | **un comando para todo** — `tf gate`, `tf test`, `tf status`, `tf wt`, `tf secrets`, `tf tokens`, `tf digest`, `tf init`, `tf protect`, `tf completion`, `tf doctor`, `tf demo`, `tf spec`, `tf handoff`, `tf wrapped`. Lo instala `init-repo.sh` y el arranque de Codespace. |
 | [`gate.sh`](rig-lite/gate.sh) | gate de revisión entre modelos — checks deterministas primero (son gratis), luego un revisor de **otra familia** debe devolver `APPROVED` / `REVISE` parseable. Fail-closed; nunca fusiona. `--pr <n>` gatea un PR de GitHub y publica el veredicto como comentario. El fetch de comentarios necesita gh ≥ 2.48 (`--slurp`; con gh viejo el sweep avisa WARN y re-gatea — la dirección segura). Cada veredicto queda **clavado al head que gateó** (`gated-head:` en el comentario + commit status en ese SHA exacto) — commits nuevos dejan el PR sin gatear otra vez y `--sweep` lo re-gatea en vez de confiar en una aprobación vencida. El revisor solo puede bloquear por defectos que **este diff introduce** (regla PRE-EXISTING — lo idéntico-en-la-base es nota no-bloqueante). Las rondas tienen **tope** (`GATE_ROUND_CAP`, default 3): pasado el tope el gate sale con `4` y el fork continuar / estacionar / reestructurar es del humano, no de otra auto-ronda (`GATE_FORCE=1` lo sobreescribe a conciencia). Y desde la ronda 2 el revisor recibe los hallazgos de la ronda anterior como DATA depurada — lo ya atendido deja de volver. |
 | [`protect.sh`](rig-lite/protect.sh) | convierte el gate en una regla de GitHub, no una promesa: un comando activa la protección de rama con el veredicto del gate como **chequeo requerido** (`gate-verdict`, fijado por `gate.sh` sobre el SHA exacto que revisó), así `main` no puede recibir un PR sin gatear ni por accidente. **No** hace que solo humanos fusionen: `--require-review` exige una *revisión* aprobatoria (un permiso de cuenta, no prueba de quién lo tecleó), y cualquier cuenta con permiso de merge puede fusionar un PR aprobado — que el merge quede solo en humanos es una decisión de control de acceso (qué cuentas tienen permiso de merge) que la protección no puede tomar por ti. `--dry-run` / `--status` para ver antes de tocar. Su workflow compañero [`gate-check.yml`](.github/workflows/gate-check.yml) re-verifica en cada push y, cuando el gate publica APPROVED, pone verde el chequeo del PR por sí solo — los PRs de fork reciben el re-run de un clic, porque GitHub no vincula sus runs al PR. |
 | [`wt.sh`](rig-lite/wt.sh) | un worktree aislado por escritor en paralelo. |
@@ -60,6 +79,8 @@ Cuando la instalación termina, aterrizas **dentro de un rig tmux de 5 ventanas*
 
 ## Instalación
 
+Prueba esta copia con `bash rig-lite/tf demo`. Los ejemplos de npm requieren que se publique la versión 5.5.0. El instalador con curl usa la última versión con suma de verificación confirmada y puede ir detrás de npm.
+
 El instalador usa `curl`, `tar` y `sha256sum` o `shasum`. Para revisar solicitudes de cambio en GitHub, inicia sesión en GitHub CLI con acceso al repositorio.
 
 ```bash
@@ -67,13 +88,13 @@ El instalador usa `curl`, `tar` y `sha256sum` o `shasum`. Para revisar solicitud
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # o desde npm — el mismo kit, sin clonar (fija la versión; misma postura que el tarball con sha anclado):
-npx turbo-flow@5.4.1 help
-npm i -g turbo-flow@5.4.1                         # instala `turbo-flow` — los mismos subcomandos que tf
+npx turbo-flow@5.5.0 help
+npm i -g turbo-flow@5.5.0                         # instala `turbo-flow` — los mismos subcomandos que tf
 
 # desde cualquier repo que quieras gobernar:
 bash /ruta/a/turbo-flow/rig-lite/init-repo.sh    # escribe AGENTS.md + instala tf, nunca pisa
 export PATH="$HOME/.local/bin:$PATH"              # tf vive aquí (init avisa si no está en PATH)
-tf test                                            # demuestra el kit (410 checks)
+tf test                                            # demuestra el kit
 tf gate --builder <tu-cli>                       # gatea tu primer cambio
 tf status                                          # todo de un vistazo
 ```

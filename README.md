@@ -13,11 +13,30 @@
 
 Marcus Patman built [Turbo Flow](https://www.turboflow.online/) at [Adventure Wave Labs](https://www.adventurewavelabs.space/). Earlier releases set up Claude Code and Ruflo. As the models improved, we removed the orchestration tools and kept the review scripts. Read [why we simplified Turbo Flow](https://www.turboflow.online/why-turbo-flow-became-turbo-rig/) or browse the [version history](https://www.turboflow.online/versions/).
 
-![category](https://img.shields.io/badge/category-developer%20tool-blue?style=flat-square) ![v5](https://img.shields.io/badge/version-5.4.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![week](https://img.shields.io/badge/audited_week-868_verdicts_%C2%B7_79%25_REVISE-c25550?style=flat-square)
+![category](https://img.shields.io/badge/category-developer%20tool-blue?style=flat-square) ![v5](https://img.shields.io/badge/version-5.5.0-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![week](https://img.shields.io/badge/audited_week-868_verdicts_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
 [See the release PR rig-lite blocked](https://www.turboflow.online/rig-lite/#blocked-pr) for the first review verdict, the version-check fix, and the approval on the revised commit.
 
 [Set up the open-source cross-model review gate](https://www.turboflow.online/rig-lite/) for AI coding agents, or jump to the [Claude Code setup](https://www.turboflow.online/rig-lite/#claude-code).
+
+## Holiday Edition · 5.5.0
+
+Leave a note before you log off. When you come back, check whether the latest review still covers the commit on GitHub.
+
+```bash
+tf doctor                         # check tools, Git identity and project setup
+tf demo                           # try a failing test and a fix offline
+tf spec 42                        # draft specs/issue-42.md from GitHub issue 42
+tf handoff --next "Test checkout with an empty cart"
+tf status --pr 52                 # compare local reviews with the PR head
+tf wrapped --year 2026 --share    # print aggregate counts locally
+```
+
+Use Bash, Git and Python 3.8+. The demo runs the real gate with a simulated reviewer in a temporary repository. Use `--auto` to skip the pause. Doctor checks CLI availability without testing logins. Sign in to GitHub CLI for issue drafts, PR history and the optional PR section of a handoff. Drafts never overwrite files. Review the issue text and fill in Verification before building.
+
+Handoff prints Markdown. It compares against the last known upstream without fetching. Review your notes before sharing. The digest and PR status use local reviews identified by repository, PR number and commit. Older records without a commit cannot confirm approval. GitHub checks and human merge decisions remain separate.
+
+`tf wrapped` defaults to the current UTC year across your local gate log. Repeat reviews count identifiable PRs with multiple logged attempts that year. Dates reflect observed activity. `--share` omits exact dates and prints aggregates without sending anything.
 
 ## Bring your own harness
 
@@ -53,7 +72,7 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 
 | file | what it gives you |
 |---|---|
-| [`tf`](rig-lite/tf) | **one command for everything** — `tf gate`, `tf test`, `tf status`, `tf wt`, `tf secrets`, `tf tokens`, `tf digest`, `tf init`, `tf protect`, `tf completion`. Installed by `init-repo.sh` and by the Codespace boot. |
+| [`tf`](rig-lite/tf) | **one command for everything** — `tf gate`, `tf test`, `tf status`, `tf wt`, `tf secrets`, `tf tokens`, `tf digest`, `tf init`, `tf protect`, `tf completion`, `tf doctor`, `tf demo`, `tf spec`, `tf handoff`, `tf wrapped`. Installed by `init-repo.sh` and by the Codespace boot. |
 | [`gate.sh`](rig-lite/gate.sh) | a cross-model review gate — deterministic checks first (they're free), then a reviewer from a **different model family** must return a parseable `APPROVED` / `REVISE`. Fail-closed; never merges. `--pr <n>` gates a GitHub PR and posts the verdict as a comment; `--sweep` gates every open PR that has no verdict yet; `-C <repo>` gates another checkout. Every verdict lands in a local JSONL log the digest joins (comment fetch needs gh ≥ 2.48 for `--slurp`; older gh sweeps WARN and re-gate — the safe direction). Verdicts are **pinned to the head they gated** (`gated-head:` in the comment, commit status on that exact SHA) — new commits make the PR ungated again and `--sweep` re-gates it instead of trusting a stale approval. The reviewer may only block for defects **this diff introduces** (the PRE-EXISTING rule — identical-in-base defects are non-blocking notes). Rounds are **capped** (`GATE_ROUND_CAP`, default 3): past the cap the gate exits `4` and the continue / park / restructure fork goes to a human, not to another auto-round (`GATE_FORCE=1` overrides consciously). And on round 2+ the reviewer receives the prior round's findings as scrubbed DATA — addressed items stop coming back. |
 | [`protect.sh`](rig-lite/protect.sh) | makes the gate a GitHub rule, not a promise: one command turns on branch protection with the gate's verdict as a **required status check** (`gate-verdict`, set by `gate.sh` on the exact SHA it reviewed), so `main` can't take an un-gated PR even by accident. It does **not** make merging human-only: `--require-review` demands an approving *review* (an account permission, not proof of who typed it), and any account with merge rights can still merge an approved PR — keeping merges human-only is an access-control decision (whose accounts hold merge rights) that protection can't make for you. `--dry-run` / `--status` to look before touching. Its companion workflow [`gate-check.yml`](.github/workflows/gate-check.yml) re-checks on every push and, once the gate posts APPROVED, flips the PR's own check green by itself — fork PRs get the exact one-click re-run instead, because GitHub won't link their runs to the PR. |
 | [`wt.sh`](rig-lite/wt.sh) | an isolated worktree per parallel writer: `wt <name>` creates `.worktrees/<name>` + branch, `--clean` tidies up after merge. |
@@ -70,6 +89,8 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 
 ## Installation
 
+Try this checkout with `bash rig-lite/tf demo`. The npm examples require a published 5.5.0. The curl installer selects the last checksum-verified release, which may lag npm.
+
 The installer uses `curl`, `tar` and either `sha256sum` or `shasum`. To review pull requests on GitHub, sign in to GitHub CLI with access to the repository.
 
 ```bash
@@ -77,13 +98,13 @@ The installer uses `curl`, `tar` and either `sha256sum` or `shasum`. To review p
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # or from npm — same kit, no clone (pin the version; same posture as the sha-pinned tarball):
-npx turbo-flow@5.4.1 help
-npm i -g turbo-flow@5.4.1                        # installs `turbo-flow` — same subcommands as tf
+npx turbo-flow@5.5.0 help
+npm i -g turbo-flow@5.5.0                        # installs `turbo-flow` — same subcommands as tf
 
 # from any repo you want to govern:
 bash /path/to/turbo-flow/rig-lite/init-repo.sh   # writes AGENTS.md + installs tf, never clobbers
 export PATH="$HOME/.local/bin:$PATH"              # tf lives here (init warns if not on PATH)
-tf test                                            # prove the kit (410 checks)
+tf test                                            # prove the kit
 tf gate --builder <your-cli>                       # gate your first change
 tf status                                          # everything at a glance
 ```
