@@ -1,7 +1,3 @@
-# npm publish — fires ONLY on version tags (v*), never on PRs or main pushes.
-# The tag must equal package.json's version (v5.4.0 ↔ 5.4.0) so a release can
-# never ship a package whose number disagrees with the repo.
-# Requires the NPM_TOKEN repo secret (npmjs.com granular publish token).
 name: npm publish
 
 on:
@@ -12,40 +8,44 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: npm-publish-turbo-flow
+  cancel-in-progress: false
+
 jobs:
   publish:
+    if: github.repository == 'marcuspat/turbo-flow' && github.ref_type == 'tag' && !github.event.deleted
     runs-on: ubuntu-latest
+    environment: npm-production
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      id-token: write
     steps:
-      - uses: actions/checkout@v4
-
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          node-version: '20'
-          registry-url: https://registry.npmjs.org
-
-      - name: tag must match package.json version
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Require the pushed tag on main
+        shell: bash
         run: |
-          tag="${GITHUB_REF_NAME#v}"
-          pkg="$(node -p "require('./package.json').version")"
-          if [ "$tag" != "$pkg" ]; then
-            echo "refusing to publish: tag v$tag but package.json says $pkg" >&2
-            exit 1
-          fi
-          echo "publishing turbo-flow@$pkg"
-
-      - name: skip if this version is already on npm
-        # compare OUTPUT, not exit code: npm's exit status for a missing
-        # version of an existing package has flipped across npm releases
-        # (some print nothing and exit 0), which would silently skip every
-        # publish. The output equals the version only when it exists.
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(git rev-parse --verify "${GITHUB_REF}^{commit}")" = "$GITHUB_SHA"
+          git merge-base --is-ancestor "$GITHUB_SHA" refs/remotes/origin/main
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24.23.0'
+          package-manager-cache: false
+      - name: Pack and check the release
+        id: pack
         run: |
-          v="$(node -p "require('./package.json').version")"
-          if [ "$(npm view "turbo-flow@$v" version 2>/dev/null)" = "$v" ]; then
-            echo "turbo-flow@$v is already on the registry — skipping publish (idempotent)"
-            echo "skip_publish=true" >> "$GITHUB_ENV"
-          fi
-
-      - if: ${{ env.skip_publish != 'true' }}
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          set -euo pipefail
+          node .github/scripts/npm-release.mjs prepare
+      - name: Publish the checked tarball with npm trusted publishing
+        if: steps.pack.outputs.publish == 'true'
+        run: |
+          npm publish "$RUNNER_TEMP/turbo-flow.tgz" --registry=https://registry.npmjs.org/ --access public --provenance --ignore-scripts
+      - name: Verify public latest and download integrity
+        if: steps.pack.outputs.verify == 'true'
+        run: node .github/scripts/npm-release.mjs verify

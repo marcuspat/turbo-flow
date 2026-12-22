@@ -13,7 +13,7 @@
 
 Marcus Patman built [Turbo Flow](https://www.turboflow.online/) at [Adventure Wave Labs](https://www.adventurewavelabs.space/). Earlier releases set up Claude Code and Ruflo. As the models improved, we removed the orchestration tools and kept the review scripts. Read [why we simplified Turbo Flow](https://www.turboflow.online/why-turbo-flow-became-turbo-rig/) or browse the [version history](https://www.turboflow.online/versions/).
 
-![category](https://img.shields.io/badge/category-developer%20tool-blue?style=flat-square) ![v5](https://img.shields.io/badge/version-5.5.0-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![week](https://img.shields.io/badge/audited_week-868_verdicts_%C2%B7_79%25_REVISE-c25550?style=flat-square)
+![category](https://img.shields.io/badge/category-developer%20tool-blue?style=flat-square) ![v5](https://img.shields.io/badge/version-5.5.1-blue?style=flat-square) ![gate](https://img.shields.io/badge/gate-fail--closed-4a9d63?style=flat-square) ![tests](https://img.shields.io/badge/self--tests-ALL__PASS-e0a63c?style=flat-square) ![week](https://img.shields.io/badge/audited_week-868_verdicts_%C2%B7_79%25_REVISE-c25550?style=flat-square)
 
 [See the release PR rig-lite blocked](https://www.turboflow.online/rig-lite/#blocked-pr) for the first review verdict, the version-check fix, and the approval on the revised commit.
 
@@ -89,7 +89,7 @@ Recorded on the same Codespace: `tf help` shows every subcommand, `tf status` gi
 
 ## Installation
 
-Try this checkout with `bash rig-lite/tf demo`. The npm examples require a published 5.5.0. The curl installer selects the last checksum-verified release, which may lag npm.
+Try this checkout with `bash rig-lite/tf demo`. The 5.5.1 maintenance release switches npm publishing to GitHub Actions trusted publishing. The curl installer selects the last checksum-verified release, which may lag npm.
 
 The installer uses `curl`, `tar` and either `sha256sum` or `shasum`. To review pull requests on GitHub, sign in to GitHub CLI with access to the repository.
 
@@ -98,8 +98,8 @@ The installer uses `curl`, `tar` and either `sha256sum` or `shasum`. To review p
 curl -fsSL https://raw.githubusercontent.com/marcuspat/turbo-flow/main/rig-lite/install.sh | bash
 
 # or from npm — same kit, no clone (pin the version; same posture as the sha-pinned tarball):
-npx turbo-flow@5.5.0 help
-npm i -g turbo-flow@5.5.0                        # installs `turbo-flow` — same subcommands as tf
+npx turbo-flow@5.5.1 help
+npm i -g turbo-flow@5.5.1                        # installs `turbo-flow` — same subcommands as tf
 
 # from any repo you want to govern:
 bash /path/to/turbo-flow/rig-lite/init-repo.sh   # writes AGENTS.md + installs tf, never clobbers

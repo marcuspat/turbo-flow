@@ -49,7 +49,8 @@ Or use the long paths (`rig-lite/gate.sh`, `rig-lite/secret.sh`, etc.) — same 
 ## Releases
 
 - Bump the version in BOTH `package.json` and `CITATION.cff` — the self-test enforces parity (in the repo; the checks skip inside the npm package, where those files don't ship).
-- `npm publish` runs on `v*` tags (`.github/workflows/npm-publish.yml`): the tag must equal the package version, versions already on the registry are skipped, and the `NPM_TOKEN` secret is required. The npm account has 2FA — publishing from Actions needs an automation (bypass-2FA) token; a regular token hits EOTP. v5.4.0 was published manually from a terminal with `npm publish`.
+- The [npm workflow](.github/workflows/npm-publish.yml) uses GitHub OIDC in the `npm-production` environment. Only stable release tags on commits merged to main qualify. Keep npm's trusted publisher bound to `marcuspat/turbo-flow`, workflow `npm-publish.yml`, environment `npm-production`, with direct publishing enabled. A new trust must publish within 48 hours.
+- Verify the public registry and tarball after publication. Retry a failed run on its original tag only after checking the registry. Identical versions skip upload. A different integrity value stops the run. Never move a published tag.
 - Humans merge; agents cut and push the tag once the release PR has landed.
 
 ## Harnesses (by role, none bundled)
