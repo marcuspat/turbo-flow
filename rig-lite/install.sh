@@ -16,6 +16,7 @@ set -euo pipefail
 
 sha_for() {
   case "$1" in
+    v5.5.1) echo "9335475a6277755bc5d67b320f97b4bb6a7f8cec93f558513761d8385aa4dc03" ;;
     v5.5.0) echo "772859205c796b775daf04c00db30bb975f8d785e752cf355c312ecf6190cc42" ;;
     v5.4.1) echo "c9970a2dbda72d0fd2afd7c1be49ad1808a45830b96b69d39b599d54698d6f44" ;;
     v5.4.0) echo "170701f43a6d2ab5b9dfe2e4963ba8e0f988a8b29b7b96ae92649d06caafedd6" ;;
@@ -26,7 +27,7 @@ sha_for() {
 }
 
 main() {
-  version="${TURBO_FLOW_VERSION:-v5.5.0}"
+  version="${TURBO_FLOW_VERSION:-v5.5.1}"
   # TURBO_FLOW_SHA256: explicit pin override (used by the kit's self-test with
   # a stubbed curl; anyone who can set env vars already controls this shell).
   expected="${TURBO_FLOW_SHA256:-$(sha_for "$version")}" || {
