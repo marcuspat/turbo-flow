@@ -107,6 +107,7 @@ log_verdict() { # $1 = result string · $2 = findings text (optional, already re
   tgt="branch:$BRANCH"
   [[ $PR -ne 0 ]] && tgt="pr#$PR"
   mkdir -p "$(dirname "$logf")" 2>/dev/null || return 0
+  LOG_HEAD="$GATE_SHA" LOG_SECONDS="$SECONDS" \
   LOG_TARGET="$tgt" LOG_GH_REPO="$LOG_GH_REPO" LOG_REPO="$(basename "$TOP")" \
   LOG_RESULT="$1" LOG_REVIEWER="$REVIEWER" LOG_FINDINGS="${2:-}" python3 - "$logf" <<'PYL' 2>/dev/null || true
 import json, sys, os, datetime
@@ -114,6 +115,8 @@ row = {
     "ts": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "repo": os.environ.get("LOG_REPO", ""),
     "gh_repo": os.environ.get("LOG_GH_REPO", ""),
+    "pr_head": os.environ.get("LOG_HEAD") or None,
+    "duration_ms": int(os.environ["LOG_SECONDS"]) * 1000,
     "target": os.environ.get("LOG_TARGET", ""),
     "result": "GATE: " + os.environ.get("LOG_RESULT", ""),
     "reviewer": os.environ.get("LOG_REVIEWER", ""),

@@ -49,7 +49,13 @@ cmd_tokens() { exec python3 "$TF_SELF/tokens.py" "$@"; }
 cmd_init()   { exec bash "$TF_SELF/init-repo.sh" "$@"; }
 cmd_protect(){ exec bash "$TF_SELF/protect.sh" "$@"; }
 
+cmd_flow() {
+  command -v python3 >/dev/null || die "install Python 3.8+ for this command"
+  exec python3 -I "$TF_SELF/flow.py" "$@"
+}
+
 cmd_status() {
+  if [[ $# -gt 0 ]]; then cmd_flow status "$@"; fi
   if ! git rev-parse --show-toplevel >/dev/null 2>&1; then
     printf '\033[1mrig:\033[0m not a git repo\n'
     return 0
@@ -104,12 +110,12 @@ print(f'{total} {approved} {revised}')
 cmd_completion() {
   local sh="${1:-bash}"
   if [[ "$sh" == "bash" ]]; then
-    echo '_tf() { local c=${COMP_WORDS[COMP_CWORD]}; COMPREPLY=( $(compgen -W "gate wt test digest secrets tokens status init protect completion help" -- "$c") ); }; complete -F _tf tf'
+    echo '_tf() { local c=${COMP_WORDS[COMP_CWORD]}; COMPREPLY=( $(compgen -W "gate wt test digest secrets tokens status doctor demo spec wrapped handoff init protect completion help" -- "$c") ); }; complete -F _tf tf'
   elif [[ "$sh" == "zsh" ]]; then
     echo '#compdef tf'
     echo '_tf() {'
     echo '  local -a commands'
-    echo "  commands=('gate:gate a PR or branch' 'wt:worktree' 'test:self-test' 'digest:fleet health' 'secrets:secrets' 'tokens:dashboard' 'status:overview' 'init:install' 'protect:branch protection' 'completion:shell completion')"
+    echo "  commands=('gate:gate a PR or branch' 'wt:worktree' 'test:self-test' 'digest:fleet health' 'secrets:secrets' 'tokens:dashboard' 'status:review history' 'doctor:check setup' 'demo:offline practice' 'spec:draft from issue' 'wrapped:annual recap' 'handoff:resume notes' 'init:install' 'protect:branch protection' 'completion:shell completion')"
     echo '  _describe "command" commands'
     echo '}'
     echo 'compdef _tf tf'
@@ -127,7 +133,12 @@ cmd_help() {
   echo "  tf digest                            fleet health"
   echo "  tf secrets set|get|rm|list           secrets"
   echo "  tf tokens [--watch]                  dashboard"
-  echo "  tf status                            everything at a glance"
+  echo "  tf status [--pr N]                   overview or local PR review history"
+  echo "  tf doctor                            check tools and setup"
+  echo "  tf demo [--auto]                     practice offline"
+  echo "  tf spec N                            draft a spec from issue N"
+  echo "  tf handoff [--next TEXT]             print a Markdown handoff"
+  echo "  tf wrapped [--year YYYY] [--share]   local year in review"
   echo "  tf init [repo]                       install kit"
   echo "  tf protect                           branch protection"
   echo "  tf completion bash|zsh               completion"
@@ -136,6 +147,7 @@ cmd_help() {
 }
 
 case "${1:-help}" in
+  doctor|demo|spec|handoff|wrapped) cmd_flow "$@" ;;
   gate)      shift; cmd_gate "$@" ;;
   wt)        shift; cmd_wt "$@" ;;
   test)      shift; cmd_test "$@" ;;
